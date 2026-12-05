@@ -1,327 +1,414 @@
-<!doctype html>
-<html lang="es"><head><meta charset="utf-8">
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Transformada de Laplace | Ecuaciones Diferenciales</title>
+<title>Morse Decoder</title>
 <style>
-:root{--bg:#f4f7fb;--tx:#14202e;--mu:#5b6b7d;--pn:#fff;--bd:#d5dde8;--a:#0a7fb5;--b:#d9691a;--c:#6b4fd8;--ok:#15803d;--bad:#c62828;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#08111f;--tx:#edf5ff;--mu:#a9bad0;--pn:#101e30;--bd:#29415d;--a:#55dfcf;--b:#ffb36b;--c:#d9e7ff;--ok:#4ade80;--bad:#ff7b7b}}
-:root[data-theme=dark]{--bg:#08111f;--tx:#edf5ff;--mu:#a9bad0;--pn:#101e30;--bd:#29415d;--a:#55dfcf;--b:#ffb36b;--c:#d9e7ff;--ok:#4ade80;--bad:#ff7b7b}
-*{box-sizing:border-box}html,body{height:100%;margin:0}
-body{background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;display:flex;flex-direction:column}
-#deck{flex:1;position:relative;overflow:hidden}
-section{position:absolute;inset:0;display:none;overflow-y:auto;padding:24px min(6vw,70px)}
-section.on{display:block}
-h1{font-size:clamp(30px,5vw,52px);line-height:1.1;margin:.2em 0}h1 span{color:var(--a)}
-h2{font-size:clamp(22px,3vw,32px);margin:.1em 0 .5em}h3{margin:0 0 8px;font-size:17px;color:var(--a)}
-.k{color:var(--a);font-weight:700;letter-spacing:.08em;font-size:13px;margin:0;text-transform:uppercase}
-.mu{color:var(--mu);font-size:14px}p{margin:.5em 0}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}
-@media(max-width:800px){.two{grid-template-columns:1fr}}
-.pn{background:var(--pn);border:1px solid var(--bd);border-radius:14px;padding:14px;margin:8px 0}
-.f{background:var(--pn);border-left:4px solid var(--a);padding:8px 14px;margin:8px 0;font:italic 18px/1.4 Georgia,"Times New Roman",serif;overflow-x:auto}
-.f.big{font-size:21px}
-label{display:block;margin:8px 0;font-size:14px}label b{color:var(--a)}
-input[type=range]{width:100%;accent-color:var(--a)}
-select{font:inherit;padding:6px 10px;border-radius:8px;border:1px solid var(--bd);background:var(--pn);color:var(--tx)}
-.bt{font:inherit;font-weight:600;padding:6px 14px;border-radius:8px;border:0;background:var(--a);color:var(--bg);cursor:pointer}.bt.s{background:var(--pn);color:var(--tx);border:1px solid var(--bd)}
-svg{width:100%;height:auto;display:block;margin-top:6px;border-radius:8px;background:var(--bg)}
-svg text{fill:var(--mu);font-size:10px}.ax{stroke:var(--mu);stroke-width:1}
-.c1,.c2,.c3{fill:none;stroke-width:2.5}.c1{stroke:var(--a)}.c2{stroke:var(--b)}.c3{stroke:var(--c);stroke-width:3}
-table{width:100%;border-collapse:collapse;font-size:15px}th,td{border-bottom:1px solid var(--bd);padding:6px 8px;text-align:left}th{color:var(--a)}
-.tag{display:inline-block;padding:3px 10px;border-radius:99px;font-weight:700;font-size:13px}.good{background:var(--ok);color:var(--bg)}.badc{background:var(--bad);color:var(--bg)}
-.step{display:inline-block;background:var(--pn);border:1px solid var(--bd);border-radius:10px;padding:6px 10px;margin:3px;font-size:14px}
-.lg span{margin-right:14px;font-size:13px;color:var(--mu)}.lg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px}
-.ex{border-left:3px solid var(--a)}.ex p{font-size:14.5px;line-height:1.5}.draw{stroke-dasharray:1;stroke-dashoffset:1;animation:dr 5s ease-in-out infinite}@keyframes dr{0%{stroke-dashoffset:1}65%,100%{stroke-dashoffset:0}}
-.pu{transform-box:fill-box;transform-origin:center;animation:pu 2s ease-in-out infinite}@keyframes pu{50%{transform:scale(1.5)}}
-.flow{stroke-dasharray:6 4;animation:fl 1s linear infinite}@keyframes fl{to{stroke-dashoffset:-10}}
-@media(prefers-reduced-motion:reduce){.draw,.pu,.flow{animation:none}.draw{stroke-dashoffset:0}}
-details{margin:6px 0}summary{cursor:pointer;font-weight:600}details p{margin:4px 0 8px 14px}.co{border-left:3px solid var(--b);padding:8px 12px;background:var(--pn);border-radius:0 10px 10px 0;font-size:14px;margin:8px 0}
-#nav{display:flex;align-items:center;justify-content:center;gap:14px;padding:8px;border-top:1px solid var(--bd);background:var(--pn)}
-#bar{position:absolute;left:0;top:0;height:3px;background:var(--a);transition:.3s;z-index:2}
-.ps{background:var(--pn);border:1px solid var(--bd);border-left:5px solid var(--ok);border-radius:0 14px 14px 0;padding:10px 16px;margin:10px 0;font-size:17px;line-height:1.5}
-.ps b.l{display:block;color:var(--ok);font-size:13px;letter-spacing:.04em;margin-bottom:2px}
-body{font-size:17px}.mu{font-size:15px}svg text{font-size:12px}
-.in{display:inline-flex;align-items:stretch;font-style:normal;vertical-align:middle;margin:0 .15em}
-.in .sg{font-size:1.7em;line-height:1}
-.in .lm{display:flex;flex-direction:column;justify-content:space-between;font:.62em/1 system-ui,"Segoe UI",sans-serif;margin-left:.1em;padding:.15em 0}
-</style></head><body>
-<div id="deck"><div id="bar"></div>
+:root{--bg:#f3f6fc;--card:#fff;--ink:#0b1b4d;--mut:#5a6785;--blue:#1668ff;--red:#e5372f;--line:#d6deee;--ok:#12a150;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b1020;--card:#141b34;--ink:#e8edfb;--mut:#93a0c4;--blue:#4c8dff;--red:#ff6b61;--line:#27304f;--ok:#3ddc84}}
+:root[data-theme="dark"]{--bg:#0b1020;--card:#141b34;--ink:#e8edfb;--mut:#93a0c4;--blue:#4c8dff;--red:#ff6b61;--line:#27304f;--ok:#3ddc84}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:1000px;margin:0 auto;padding:16px}
+h1{margin:0;font-size:2rem;line-height:1;letter-spacing:-.02em;font-weight:900}
+h1 span{color:var(--blue)}
+.sub{letter-spacing:.3em;font-size:.7rem;color:var(--mut);margin:6px 0 16px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:720px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.card h2{margin:0 0 10px;font-size:1rem;display:flex;align-items:center;gap:8px}
+.n{background:var(--ink);color:var(--bg);width:24px;height:24px;border-radius:50%;display:inline-grid;place-items:center;font-size:.8rem}
+label{display:block;font-size:.8rem;color:var(--mut);margin:8px 0 3px}
+input[type=text],textarea{width:100%;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit}
+input[type=range]{width:100%}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}
+button{background:var(--blue);color:#fff;border:0;border-radius:8px;padding:8px 14px;font:inherit;font-weight:600;cursor:pointer}
+button.sec{background:transparent;color:var(--ink);border:1px solid var(--line)}
+button.on{background:var(--red)}
+.chk{display:flex;gap:6px;align-items:center;font-size:.85rem;color:var(--mut)}
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace;word-break:break-all}
+.out{font-size:2rem;font-weight:800;min-height:2.6rem;letter-spacing:.05em;word-break:break-word}
+.chip{display:inline-block;padding:2px 10px;border-radius:99px;border:1px solid var(--line);font-size:.8rem;color:var(--mut)}
+.chip.on{background:var(--ok);color:#fff;border-color:var(--ok)}
+canvas{width:100%;height:130px;display:block;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+.full{grid-column:1/-1}
+.stat{font-size:.8rem;color:var(--mut)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-top:8px}.k{border:1px solid var(--line);border-radius:8px;padding:6px 8px;font-size:.78rem;color:var(--mut)}.k b{display:block;font-size:1.05rem;color:var(--ink)}
+select{width:100%;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit}
+</style>
+</head>
+<body>
+<main>
+<h1>MORSE <span>DECODER</span></h1>
+<div class="sub">MENSAJES A TRAVÉS DEL SONIDO</div>
 
-<section class="on"><div class="two" style="align-items:center"><div><p class="k">Universidad Nacional de San Agustín de Arequipa</p>
-<p class="mu">Facultad de Ingeniería de Producción y Servicios · Escuela Profesional de Ingeniería de Telecomunicaciones</p>
-<h1>Transformada de <span>Laplace</span></h1>
-<p style="font-size:19px">Una forma de convertir ecuaciones difíciles en simple álgebra.</p>
-<p style="font-size:20px;color:var(--a)">Transformada inversa y propiedades de traslación</p>
-<p class="mu">Ecuaciones Diferenciales (código 2502117) · Ingeniería en Telecomunicaciones · Semana 12 · Periodo 2026 B</p>
-<div class="pn" style="max-width:520px"><b>Integrantes</b><br>Arias Vilca Gustavo Luis<br>Chambi Ccosi Jhon Carlos<br>Randall Rodrigo Arias Huamaní</div>
-<p class="mu">Docente: Mg. Juan Carlos Hihuaña Hallasi · Usa ← → o los botones inferiores</p></div>
-<svg viewBox="0 0 400 325" style="background:none" role="img" aria-label="Una señal amortiguada en el tiempo y sus polos en el plano s">
-<rect x="10" y="10" width="380" height="130" rx="14" style="fill:var(--pn);stroke:var(--bd)"/>
-<line class="ax" x1="24" y1="75" x2="380" y2="75"/>
-<polyline id="te1" class="c2" style="stroke-dasharray:5 4;stroke-width:1.5"/><polyline id="te2" class="c2" style="stroke-dasharray:5 4;stroke-width:1.5"/>
-<polyline id="tw" class="c1 draw" pathLength="1"/>
-<text x="380" y="133" text-anchor="end" style="font-size:13px;fill:var(--tx)">f(t) · dominio del tiempo</text>
-<text x="120" y="170" text-anchor="middle" style="font-size:18px;font-weight:700;fill:var(--a)">ℒ ▼</text><text x="280" y="170" text-anchor="middle" style="font-size:18px;font-weight:700;fill:var(--a)">▲ ℒ⁻¹</text>
-<rect x="10" y="185" width="380" height="130" rx="14" style="fill:var(--pn);stroke:var(--bd)"/>
-<rect x="11" y="186" width="189" height="128" rx="13" style="fill:var(--ok);opacity:.12"/>
-<line class="ax" x1="24" y1="250" x2="376" y2="250"/><line class="ax" x1="200" y1="192" x2="200" y2="308"/>
-<circle class="pu" cx="150" cy="215" r="7" style="fill:var(--b)"/><circle class="pu" cx="150" cy="285" r="7" style="fill:var(--b)"/>
-<text x="162" y="219" style="font-size:11px">−α + iω</text><text x="162" y="289" style="font-size:11px">−α − iω</text>
-<text x="372" y="244" text-anchor="end">Re(s)</text><text x="206" y="204">Im(s)</text><text x="22" y="200" style="font-size:10px">semiplano izquierdo: decae</text>
-<text x="380" y="308" text-anchor="end" style="font-size:13px;fill:var(--tx)">F(s) · plano s</text></svg></div></section>
+<div class="grid">
+ <section class="card">
+  <h2><span class="n">▶</span>Emisor (texto → Morse → sonido)</h2>
+  <label for="txt">Mensaje</label>
+  <input type="text" id="txt" value="SOS" autocomplete="off">
+  <label>Morse generado</label>
+  <div class="mono out" id="morse" style="font-size:1.2rem;min-height:1.6rem"></div>
+  <label>Velocidad: <b id="wv">12</b> palabras/min</label>
+  <input type="range" id="wpm" min="5" max="30" value="12">
+  <label>Tono: <b id="fv">700</b> Hz</label>
+  <input type="range" id="freq" min="300" max="1500" step="10" value="700">
+  <div class="row">
+   <button id="play">Transmitir</button>
+   <button class="sec" id="stop">Detener</button>
+   <label class="chk"><input type="checkbox" id="mute"> Silenciar altavoz (solo decodificar)</label>
+  </div>
+  <div class="stat" id="txst" style="margin-top:8px"></div>
+ </section>
 
-<section><p class="k">Antes de empezar</p><h2>Laplace es un traductor</h2>
-<p style="font-size:19px">Algunos problemas son difíciles en el «idioma del tiempo» (ecuaciones diferenciales). Laplace los <b>traduce</b> a un idioma donde solo hay álgebra, se resuelven ahí y la respuesta se <b>traduce de vuelta</b>.</p>
-<svg viewBox="0 0 640 120" role="img" aria-label="Traducir al dominio s, resolver con álgebra y volver al tiempo">
-<rect x="8" y="25" width="170" height="70" rx="12" style="fill:var(--pn);stroke:var(--bd)"/><text x="93" y="55" text-anchor="middle" style="font-size:14px;fill:var(--tx)">Problema difícil</text><text x="93" y="75" text-anchor="middle">en el tiempo t</text>
-<line class="flow" x1="182" y1="60" x2="223" y2="60" style="stroke:var(--a);stroke-width:2"/><polygon points="231,60 222,55 222,65" style="fill:var(--a)"/><text x="206" y="48" text-anchor="middle" style="font-size:15px;font-weight:700;fill:var(--a)">ℒ</text><text x="206" y="82" text-anchor="middle">ir</text>
-<rect x="235" y="25" width="170" height="70" rx="12" style="fill:var(--pn);stroke:var(--bd)"/><text x="320" y="55" text-anchor="middle" style="font-size:14px;fill:var(--tx)">Álgebra fácil</text><text x="320" y="75" text-anchor="middle">en s: se resuelve aquí</text>
-<line class="flow" x1="409" y1="60" x2="450" y2="60" style="stroke:var(--a);stroke-width:2"/><polygon points="458,60 449,55 449,65" style="fill:var(--a)"/><text x="433" y="48" text-anchor="middle" style="font-size:15px;font-weight:700;fill:var(--a)">ℒ⁻¹</text><text x="433" y="82" text-anchor="middle">volver</text>
-<rect x="462" y="25" width="170" height="70" rx="12" style="fill:var(--pn);stroke:var(--bd)"/><text x="547" y="55" text-anchor="middle" style="font-size:14px;fill:var(--tx)">Respuesta</text><text x="547" y="75" text-anchor="middle">de nuevo en t</text></svg>
-<div class="two"><div class="pn"><h3>¿Dónde se usa?</h3><ul><li>Circuitos y filtros en telecomunicaciones.</li><li>Señales que llegan con retraso o con eco.</li><li>Vibraciones y sistemas de control: ¿el sistema se estabiliza o se descontrola?</li></ul></div>
-<div class="pn"><h3>Mini glosario</h3><ul><li><b>t:</b> el tiempo. <b>s:</b> la nueva variable tras traducir.</li><li><b>F(s):</b> la señal f(t) vista en el «idioma s».</li><li><b>Escalón u(t−a):</b> un interruptor que se enciende en t = a.</li><li><b>Polo:</b> valor de s que dice si la señal se apaga, oscila o crece.</li></ul></div></div>
-<div class="co"><b>Idea central del texto:</b> la transformada representa señales en otra variable; distinguir una modulación exponencial de un retardo permite aplicar bien las traslaciones.</div></section>
+ <section class="card">
+  <h2><span class="n">◉</span>Receptor (sonido → Morse → texto)</h2>
+  <div class="stat">El receptor escucha siempre la emisión de esta página. Activa el micrófono para decodificar sonidos externos (otro dispositivo, silbato, pitido…).</div>
+  <div class="row">
+   <button id="mic">Activar micrófono</button>
+   <button class="sec" id="clr">Borrar</button>
+   <span class="chip" id="sig">Señal: OFF</span>
+  </div>
+  <div class="row">
+   <label class="chk"><input type="checkbox" id="auto"> Velocidad automática</label>
+  </div>
+  <label>Morse recibido</label>
+  <div class="mono" id="rxm" style="font-size:1.2rem;min-height:1.6rem"></div>
+  <label>Texto decodificado</label>
+  <div class="out" id="rxt"></div>
+  <div class="stat" id="stats">Unidad: – · Umbral: –</div>
+ </section>
 
-<section><p class="k">Presentación del capítulo</p><h2>Qué lograremos hoy</h2>
-<div class="two"><div class="pn"><h3>Al finalizar podrás</h3><ul><li>Calcular transformadas con la definición y la tabla, indicando la región de convergencia.</li><li>Obtener inversas con linealidad, fracciones parciales y cuadrados completos.</li><li>Distinguir una traslación en s (exponencial) de un retardo en t (escalón).</li><li>Representar pulsos y señales amortiguadas y comprobar el resultado.</li></ul></div>
-<div class="pn"><h3>Ruta de estudio: 120 min</h3><table><tbody><tr><td>Definición, existencia y tabla</td><td>25 min</td></tr><tr><td>Inversa y fracciones parciales</td><td>25 min</td></tr><tr><td>Traslaciones en s y en t</td><td>35 min</td></tr><tr><td>Aplicaciones en Telecomunicaciones</td><td>20 min</td></tr><tr><td>Práctica y comprobación</td><td>15 min</td></tr></tbody></table></div></div>
-<div class="co"><b>Para calentar:</b> 1) Integra e<sup>−kt</sup> de 0 a ∞ (k &gt; 0). 2) Descompón 1/[s(s+1)]. 3) Completa el cuadrado en s²+4s+13. 4) Si τ = t−a, ¿cuánto vale t? 5) ¿Desplazar una señal es lo mismo que multiplicarla por una función?</div></section>
-
-<section><p class="k">01 · Definición</p><h2>Transformada unilateral de Laplace</h2>
-<div class="ps"><b class="l">En palabras simples</b>Multiplicamos la señal por un factor que se va apagando con el tiempo (e<sup>−st</sup>) y sumamos todo. Para cada valor de s sale un número; todos juntos forman F(s).</div>
-<p class="mu">Solo se usa t ≥ 0. s = σ + iω: σ atenúa y ω oscila. Si t está en segundos, s está en s⁻¹ y, para un voltaje, F tiene unidades V·s.</p>
-<div class="f big">F(s) = ℒ{f(t)} = <span class="in"><span class="sg">∫</span><span class="lm"><span>∞</span><span>0</span></span></span> e<sup>−st</sup> f(t) dt</div><div class="two"><div class="pn"><h3>Elementos</h3><ul><li><b>f(t):</b> función original.</li><li><b>e<sup>−st</sup>:</b> factor exponencial de ponderación.</li><li><b>s:</b> variable de Laplace.</li><li><b>F(s):</b> transformada.</li></ul>
-<div class="f">f(t) = 1 ⇒ F(s) = 1/s, s &gt; 0</div></div>
-<div class="pn"><h3>Explora s</h3><label>s = <b id="sDV"></b><input id="sD" type="range" min=".2" max="5" step=".1" value="1"></label>
-<div class="f" id="fD"></div><svg id="pD" viewBox="0 0 640 190"></svg><svg id="dI" viewBox="0 0 640 190"></svg><p class="mu">Arriba: F(s) = 1/s para s &gt; 0. Abajo: el integrando e<sup>−st</sup>; su área bajo la curva es F(s).</p></div></div></section>
-
-<section><p class="k">Existencia</p><h2>Condiciones de existencia</h2>
-<div class="ps"><b class="l">En palabras simples</b>Para que la suma no se vuelva infinita, la señal no puede crecer más rápido que una exponencial. Con una s lo bastante grande, el factor e<sup>−st</sup> la «controla».</div>
-<div class="two"><div class="pn"><h3>Continuidad por tramos</h3><p>En todo intervalo finito hay un número finito de discontinuidades con límites laterales finitos.</p></div>
-<div class="pn"><h3>Orden exponencial</h3><p>Existen M, a y T con |f(t)| ≤ M·e<sup>at</sup> para t ≥ T.</p></div></div>
-<div class="f big">Si se cumplen, la integral converge para s &gt; a</div><div class="pn ex"><h3>¿Qué significa que exista?</h3><p>La transformada existe cuando la integral impropia produce un valor finito. La continuidad por tramos evita irregularidades excesivas en intervalos finitos, mientras que el orden exponencial limita el crecimiento de la función cuando el tiempo aumenta.</p><p>La condición <b>s &gt; a</b> indica una región de convergencia: si elegimos un valor de <b>s</b> dentro de esa región, el factor exponencial logra controlar el crecimiento de la función.</p></div>
-<div class="pn"><h3>Ejemplo: f(t) = e²ᵗ</h3><div class="f">F(s) = <span class="in"><span class="sg">∫</span><span class="lm"><span>∞</span><span>0</span></span></span> e<sup>−(s−2)t</sup> dt = 1/(s−2), s &gt; 2</div>
-<label>s = <b id="sEV"></b><input id="sE" type="range" min="0" max="6" step=".1" value="3"></label>
-<span id="eS" class="tag"></span><div class="f" id="eV"></div><svg id="eP" viewBox="0 0 640 190"></svg><p class="mu">Integrando e<sup>−(s−2)t</sup>: decae si s &gt; 2 y crece si s ≤ 2.</p></div>
-<div class="co">Son condiciones suficientes, no necesarias para toda función.</div><div class="co"><b>Contraejemplo:</b> f(t) = e<sup>t²</sup> no tiene transformada para ningún s real finito, porque e<sup>t²−st</sup> diverge en la cola. Una expresión racional no basta: el dominio forma parte del par.</div></section>
-
-<section><p class="k">02 · Tabla fundamental</p><h2>Pares fundamentales</h2>
-<div class="ps"><b class="l">En palabras simples</b>La tabla es un diccionario: buscas la forma y copias su traducción. Si hay varias piezas sumadas, se traduce cada una por separado (linealidad). La tercera columna indica para qué valores de s vale cada par.</div>
-<div class="two"><div><table><thead><tr><th>f(t)</th><th>F(s)</th><th>Condición</th></tr></thead><tbody>
-<tr><td>1</td><td>1/s</td><td>s &gt; 0</td></tr><tr><td>t</td><td>1/s²</td><td>s &gt; 0</td></tr><tr><td>tⁿ</td><td>n!/sⁿ⁺¹</td><td>s &gt; 0</td></tr>
-<tr><td>e<sup>at</sup></td><td>1/(s−a)</td><td>s &gt; a</td></tr><tr><td>sin(bt)</td><td>b/(s²+b²)</td><td>s &gt; 0</td></tr><tr><td>cos(bt)</td><td>s/(s²+b²)</td><td>s &gt; 0</td></tr><tr><td>cosh(bt)</td><td>s/(s²−b²)</td><td>s &gt; b</td></tr><tr><td>sinh(bt)</td><td>b/(s²−b²)</td><td>s &gt; b</td></tr></tbody></table>
-<div class="f">4e<sup>2t</sup> + 3sin(5t) ⇒ 4/(s−2) + 15/(s²+25), s &gt; 2</div>
-<div class="co"><b>Linealidad, Ej. 1:</b> 3 − 2t + 4e<sup>−3t</sup> ⇒ 3/s − 2/s² + 4/(s+3), s &gt; 0. <b>Ej. 2:</b> 2t² − 3t + 1 ⇒ 4/s³ − 3/s² + 1/s, s &gt; 0.</div></div>
-<div class="pn"><h3>Observa la función</h3><select id="pS"><option value="0">Constante: 1</option><option value="1">Rampa: t</option><option value="2">Exponencial: e²ᵗ</option><option value="3">Seno: sin(3t)</option><option value="4">Coseno: cos(3t)</option></select>
-<div class="f" id="pF"></div><svg id="pP" viewBox="0 0 640 190"></svg></div></div></section>
-
-<section><p class="k">03 · Transformada inversa</p><h2>Transformada inversa de Laplace</h2>
-<div class="ps"><b class="l">En palabras simples</b>Es leer el diccionario al revés: reconoces la forma en s y escribes la señal que le corresponde en t.</div>
-<div class="f big">f(t) = ℒ⁻¹{F(s)}</div>
-<p class="mu">ℒ⁻¹ significa «invertir la transformación»; no es el recíproco de F. El resultado debe quedar en función de t.</p>
-<div class="co"><b>Ej. 3:</b> 6/s⁴ ⇒ t³ (el factorial no se omite). (2s+3)/(s²+9) = 2·s/(s²+9) + 3/(s²+9) ⇒ 2cos3t + sin3t; el numerador 3 coincide con ω.</div><div class="two"><div class="pn"><h3>Ejemplo directo</h3><div class="f">F(s) = 5/s² &nbsp;⇒&nbsp; f(t) = 5t</div><p>Se reconoce el par t ↔ 1/s².</p>
-<h3>Selector de pares</h3><select id="iS"><option value="0">1/s</option><option value="1">1/s²</option><option value="2">3/(s−2)</option><option value="3">4/(s²+16)</option><option value="4">2s/(s²+9)</option></select><div class="f" id="iR"></div></div>
-<div class="pn"><h3>f(t) = e²ᵗ y F(s) = 1/(s−2)</h3><svg id="iT" viewBox="0 0 640 190"></svg><svg id="iF" viewBox="0 0 640 190"></svg><p class="mu">Arriba: tiempo t. Abajo: variable s (s &gt; 2). Los ejes son distintos.</p></div></div></section>
-
-<section><p class="k">Fracciones parciales</p><h2>Factores distintos y repetidos</h2>
-<div class="ps"><b class="l">En palabras simples</b>Una fracción complicada se corta en piezas simples que sí están en el diccionario. Si un factor se repite, hace falta una pieza por cada repetición.</div>
-<div class="two"><div class="pn"><h3>Distintos</h3><div class="f">F(s) = (5s+8)/[(s+1)(s+3)]</div><span class="step"><b>1</b> A/(s+1) + B/(s+3)</span><span class="step"><b>2</b> 5s+8 = A(s+3)+B(s+1)</span><span class="step"><b>3</b> A = 3/2, B = 7/2</span><div class="f">f(t) = (3/2)e<sup>−t</sup> + (7/2)e<sup>−3t</sup></div><svg id="fp" viewBox="0 0 640 190"></svg></div>
-<div class="pn"><h3>Repetidos</h3><div class="f">F(s) = (2s+5)/(s+1)²</div><span class="step"><b>1</b> A/(s+1) + B/(s+1)²</span><span class="step"><b>2</b> 2s+5 = A(s+1)+B</span><span class="step"><b>3</b> A = 2, B = 3</span><div class="f">f(t) = 2e<sup>−t</sup> + 3te<sup>−t</sup></div><svg id="rp" viewBox="0 0 640 190"></svg></div></div></section>
-
-<section><p class="k">Inversa con cuadrática irreducible</p><h2>Completar el cuadrado</h2>
-<div class="ps"><b class="l">En palabras simples</b>Si el denominador no se puede factorizar, lo reescribimos como (s+a)² + b². Esa forma corresponde a una oscilación que se apaga.</div>
-<div class="f">F(s) = (3s+7)/(s²+4s+13)</div>
-<div class="two"><div><span class="step"><b>1</b> s²+4s+13 = (s+2)²+9</span><span class="step"><b>2</b> 3s+7 = 3(s+2) + 1</span>
-<div class="f">F(s) = 3(s+2)/[(s+2)²+9] + (1/3)·3/[(s+2)²+9]</div>
-<div class="f big">f(t) = e<sup>−2t</sup>(3cos3t + (1/3)sin3t), s &gt; −2</div>
-<p class="mu">Comprobación: ℒ[3e⁻²ᵗcos3t] = 3(s+2)/[(s+2)²+9] y ℒ[(1/3)e⁻²ᵗsin3t] = 1/[(s+2)²+9]. Decaimiento 2 y frecuencia angular 3.</p></div>
-<div class="pn"><svg id="cc" viewBox="0 0 640 190"></svg><p class="mu">Azul: f(t). Naranja punteada: envolvente ±√(9+1/9)·e⁻²ᵗ.</p></div></div></section>
-
-<section><p class="k">04 · Traslación en s</p><h2>Primer teorema de traslación</h2>
-<div class="ps"><b class="l">En palabras simples</b>Multiplicar por e<sup>at</sup> en el tiempo corre la gráfica en s hacia la derecha. Si la señal se apaga (e<sup>−at</sup>), se corre hacia la izquierda.</div>
-<div class="f big">ℒ{e<sup>at</sup>·f(t)} = F(s − a)</div>
-<div class="two"><div class="pn"><h3>Ejemplo: e²ᵗ·sin(3t)</h3><div class="f">ℒ{sin 3t} = 3/(s²+9)</div><p>Sustituimos s por s−2:</p><div class="f big">3/[(s−2)²+9], s &gt; 2</div>
-<div class="co">Con e<sup>−at</sup> el reemplazo es s → s+a.</div></div>
-<div class="pn"><h3>Desplazamiento interactivo</h3><label>a = <b id="shV"></b><input id="sh" type="range" min="-3" max="4" step=".5" value="2"></label>
-<div class="f" id="shF"></div><svg id="shP" viewBox="0 0 640 190"></svg><div class="lg"><span><i style="background:var(--a)"></i>Original</span><span><i style="background:var(--b)"></i>Desplazada</span></div><svg id="shT" viewBox="0 0 640 190"></svg><p class="mu">Arriba (en s): F(s) y F(s−a). Abajo (en t): sin 3t y e<sup>at</sup>·sin 3t.</p></div></div>
-<div class="co"><b>Ej. 4:</b> t²e<sup>−3t</sup> ⇒ 2/(s+3)³, s &gt; −3. <b>Ej. 5:</b> e<sup>2t</sup>cos4t ⇒ (s−2)/[(s−2)²+16], s &gt; 2 (se desplazan todas las apariciones de s).</div></section>
-
-<section><p class="k">05 · Traslación en t</p><h2>Segundo teorema de traslación</h2>
-<div class="ps"><b class="l">En palabras simples</b>Un retraso en el tiempo se convierte en multiplicar por e<sup>−as</sup>. El escalón es un interruptor que enciende la señal justo en t = a. La señal conserva su forma; solo empieza más tarde.</div>
-<div class="f big">ℒ{u(t−a)·f(t−a)} = e<sup>−as</sup>·F(s)</div>
-<div class="two"><div class="pn"><h3>Escalón unitario</h3><div class="f">u(t−a) = 0 si t &lt; a; 1 si t ≥ a</div><p>Activa la señal en t = a.</p>
-<h3>Rampa retrasada</h3><div class="f">g(t) = u(t−2)(t−2) ⇒ G(s) = e⁻²ˢ/s²</div></div>
-<div class="pn"><h3>Modifica el retardo</h3><label>a = <b id="dlV"></b><input id="dl" type="range" min="0" max="5" step=".5" value="2"></label>
-<svg id="dlP" viewBox="0 0 640 190"></svg><div class="f" id="dlF"></div></div></div>
-<div class="co"><b>Camino inverso, Ejemplo 9:</b> G(s) = e⁻²ˢ/(s+3)². 1) Separar e⁻²ˢ. 2) Invertir el resto: 1/(s+3)² ⇒ t·e⁻³ᵗ. 3) Sustituir t por t−2 en toda la señal. 4) Agregar el escalón: g(t) = u₂(t)(t−2)e⁻³⁽ᵗ⁻²⁾.</div></section>
-
-<section><p class="k">Escalón y retardo</p><h2>Encender no es retardar</h2>
-<div class="ps"><b class="l">En palabras simples</b><b>Encender</b>: la señal ya existía y solo la vemos desde a. <b>Retardar</b>: la señal arranca desde cero, pero en el instante a.</div>
-<p>u<sub>a</sub>(t)f(t) conserva la señal original desde a; u<sub>a</sub>(t)f(t−a) reproduce f desde su inicio, pero a partir de a. Antes de aplicar la propiedad hay que escribir el argumento como t − a.</p>
-<div class="two"><div class="pn"><h3>Ejemplo 10: seno activado</h3><div class="f">h(t) = u<sub>π</sub>(t)sin t = −u<sub>π</sub>(t)sin(t−π)</div><div class="f big">H(s) = −e<sup>−πs</sup>/(s²+1), s &gt; 0</div><p class="mu">Omitir la reescritura da el signo opuesto.</p>
-<h3>Ejemplo 14: polinomio activado</h3><div class="f">g(t) = u₂(t)t², t = τ+2 ⇒ t² = τ²+4τ+4</div><div class="f big">G(s) = e<sup>−2s</sup>(2/s³ + 4/s² + 4/s)</div></div>
-<div class="pn"><svg id="es" viewBox="0 0 640 190"></svg><div class="lg"><span><i style="background:var(--a)"></i>u₂(t)·t²</span><span><i style="background:var(--b)"></i>u₂(t)·(t−2)²</span></div><p class="mu">La primera enciende con valor 4; la segunda, con valor 0.</p></div></div></section>
-
-<section><p class="k">06 · Señales por tramos</p><h2>Pulso rectangular con escalones</h2>
-<div class="ps"><b class="l">En palabras simples</b>Un pulso es un interruptor que enciende en a y otro que apaga en b. La resta de los dos escalones deja la señal activa solo entre ambos. A es la altura, a el inicio y b el final (dura b−a).</div><div class="f big">p(t) = A[u(t−a) − u(t−b)] ⇒ P(s) = A(e<sup>−as</sup> − e<sup>−bs</sup>)/s</div>
-<div class="two"><div class="pn"><label>Amplitud A = <b id="pAV"></b><input id="pA" type="range" min="1" max="10" step="1" value="5"></label>
-<label>Inicio a = <b id="pBV"></b><input id="pB" type="range" min="0" max="5" step=".5" value="2"></label>
-<label>Ancho w = <b id="pCV"></b><input id="pC" type="range" min=".5" max="5" step=".5" value="3"></label>
-<div class="f" id="pFo"></div></div><div class="pn"><svg id="pPl" viewBox="0 0 640 190"></svg><p class="mu">Con b = a + w. Un pulso es un escalón que se enciende y otro que lo apaga.</p></div></div>
-<div class="co"><b>Ej. 11:</b> rectángulo p(t) = 2[u₁(t) − u₃(t)] ⇒ P(s) = 2(e⁻ˢ − e⁻³ˢ)/s; P(0) = 4, el área.</div>
-<div class="co"><b>Ej. 12:</b> triángulo r(t) = (t−1)u₁ − 2(t−2)u₂ + (t−3)u₃ ⇒ R(s) = e⁻ˢ(1−e⁻ˢ)²/s²; R(0) = 1, el área (base 2, altura 1).</div></section>
-
-<section><p class="k">Telecomunicaciones</p><h2>Pulso amortiguado retrasado</h2>
-<div class="ps"><b class="l">En palabras simples</b>Piensa en un eco: llega tarde (retardo) y se va debilitando (amortiguamiento).</div>
-<p>Una señal que llega con retraso d y decae combina ambos teoremas. <b>Ejemplo 15:</b> v(t) = 2u<sub>1/2</sub>(t)e<sup>−2(t−1/2)</sup>sin[3(t−1/2)] V ⇒ V(s) = e<sup>−s/2</sup>·6/[(s+2)²+9], s &gt; −2 (6 = 2·3; unidades V·s). Los deslizadores usan amplitud 1.</p>
-<div class="f big">x(t) = u(t−d)·e<sup>−α(t−d)</sup>·sin(ω(t−d)) ⇒ X(s) = ω·e<sup>−ds</sup> / [(s+α)² + ω²]</div><div class="co"><b>Camino inverso (de F(s) a f(t)):</b> separa e<sup>−ds</sup>, invierte el resto y sustituye t por t−d en toda la señal; luego agrega el escalón. Ejemplo: F(s) = e<sup>−2s</sup>(s+1)/[(s+1)²+9] ⇒ f(t) = u₂(t)e<sup>−(t−2)</sup>cos[3(t−2)], s &gt; −1.</div>
-<div class="two"><div class="pn"><label>Retardo d = <b id="tDV"></b><input id="tD" type="range" min="0" max="5" step=".5" value="2"></label>
-<label>α = <b id="tAV"></b><input id="tA" type="range" min=".1" max="2" step=".1" value=".5"></label>
-<label>ω = <b id="tWV"></b><input id="tW" type="range" min="1" max="8" step="1" value="4"></label>
-<div class="f" id="tF"></div></div><div class="pn"><svg id="tP" viewBox="0 0 640 190"></svg></div></div></section>
-
-<section><p class="k">Comparación · Dos caminos</p><h2>Una misma ecuación, con y sin Laplace</h2>
-<div class="f big">y″ + 3y′ + 2y = 0, &nbsp; y(0) = 1, &nbsp; y′(0) = 0</div>
-<div class="two"><div class="pn"><h3>Sin Laplace (método clásico)</h3>
-<span class="step"><b>1</b> Proponer y = e<sup>rt</sup>: r² + 3r + 2 = 0</span>
-<span class="step"><b>2</b> Factorizar: (r+1)(r+2) = 0 ⇒ r = −1, −2</span>
-<span class="step"><b>3</b> Solución general: y = c₁e<sup>−t</sup> + c₂e<sup>−2t</sup></span>
-<span class="step"><b>4</b> Usar y(0) = 1 y y′(0) = 0: c₁ + c₂ = 1 y −c₁ − 2c₂ = 0</span>
-<span class="step"><b>5</b> Resolver el sistema: c₁ = 2, c₂ = −1</span>
-<div class="f big">y = 2e<sup>−t</sup> − e<sup>−2t</sup></div></div>
-<div class="pn"><h3>Con Laplace</h3>
-<span class="step"><b>1</b> Transformar: (s²Y − s) + 3(sY − 1) + 2Y = 0</span>
-<span class="step"><b>2</b> Despejar: (s² + 3s + 2)Y = s + 3 ⇒ Y = (s+3)/[(s+1)(s+2)]</span>
-<span class="step"><b>3</b> Fracciones parciales: Y = 2/(s+1) − 1/(s+2)</span>
-<span class="step"><b>4</b> Invertir con la tabla, término a término</span>
-<div class="f big">y = 2e<sup>−t</sup> − e<sup>−2t</sup></div></div></div>
-<div class="co"><b>Regla que usamos (se demuestra en la Semana 13):</b> ℒ{y′} = sY − y(0) y ℒ{y″} = s²Y − s·y(0) − y′(0). Las condiciones iniciales entran en el primer paso.</div>
-<div class="two"><div class="pn"><table><thead><tr><th></th><th>Sin Laplace</th><th>Con Laplace</th></tr></thead><tbody>
-<tr><td>Condiciones iniciales</td><td>Se usan al final</td><td>Entran desde el inicio</td></tr>
-<tr><td>Tipo de trabajo</td><td>Proponer y resolver un sistema</td><td>Álgebra y tabla</td></tr>
-<tr><td>Entrada que se enciende o se apaga</td><td>Resolver por tramos y empatar</td><td>Se transforma con e<sup>−as</sup></td></tr></tbody></table></div>
-<div class="pn"><svg id="cmp" viewBox="0 0 640 190"></svg><p class="mu">Los dos caminos dan la misma curva: y(t) = 2e⁻ᵗ − e⁻²ᵗ.</p></div></div>
-<div class="ps"><b class="l">En palabras simples</b>Para esta ecuación los dos caminos son cortos. La ventaja de Laplace aparece cuando la entrada salta, se retrasa o es un pulso, como en telecomunicaciones.</div></section>
-
-<section><p class="k">Comparación · Telecomunicaciones</p><h2>Circuito RLC recibe un pulso de voltaje</h2>
-<p>Resistencia, bobina y condensador en serie: R = 2 Ω, L = 1 H, C = 0,2 F. Entra un pulso de 1 V durante 2 s y medimos el voltaje del condensador v(t), partiendo del reposo.</p>
-<div class="f big">v″ + 2v′ + 5v = 5[u(t) − u(t−2)], &nbsp; v(0) = 0, &nbsp; v′(0) = 0</div>
-<div class="two"><div class="pn"><h3>Sin Laplace: por tramos</h3>
-<span class="step"><b>1</b> Tramo 0 ≤ t &lt; 2 (pulso encendido): solución particular 1 más la homogénea; imponer v(0) = 0 y v′(0) = 0</span>
-<div class="f">v = 1 − e<sup>−t</sup>(cos2t + ½sin2t)</div>
-<span class="step"><b>2</b> Tramo t ≥ 2 (pulso apagado): solo la homogénea</span>
-<div class="f">v = e<sup>−(t−2)</sup>[a·cos2(t−2) + b·sin2(t−2)]</div>
-<span class="step"><b>3</b> Calcular v(2) y v′(2) con el tramo anterior (hay que evaluar e<sup>−2</sup>, cos 4 y sin 4) y resolver otro sistema: a ≈ 1,14 y b ≈ 0,44</span>
-<p class="mu">Con una oscilación amortiguada, cada empate de condiciones trae cuentas numéricas largas.</p></div>
-<div class="pn"><h3>Con Laplace</h3>
-<span class="step"><b>1</b> Transformar: (s² + 2s + 5)V = 5(1 − e<sup>−2s</sup>)/s</span>
-<span class="step"><b>2</b> Despejar: V = (1 − e<sup>−2s</sup>) · 5/[s(s² + 2s + 5)]</span>
-<span class="step"><b>3</b> Fracciones parciales y completar el cuadrado: 5/[s(s²+2s+5)] = 1/s − (s+1)/[(s+1)²+4] − ½·2/[(s+1)²+4]</span>
-<span class="step"><b>4</b> Invertir con la tabla: h(t) = 1 − e<sup>−t</sup>(cos2t + ½sin2t)</span>
-<span class="step"><b>5</b> Segundo teorema de traslación:</span>
-<div class="f big">v(t) = h(t) − u(t−2)h(t−2)</div>
-<p class="mu">Reutiliza lo visto: fracciones parciales, traslación en s y retardo.</p></div></div>
-<div class="pn"><svg id="cmp3" viewBox="0 0 640 190"></svg><div class="lg"><span><i style="background:var(--b)"></i>Entrada: pulso de 1 V entre t = 0 y t = 2</span><span><i style="background:var(--c)"></i>Voltaje del condensador v(t)</span></div></div>
-<div class="co"><b>Lectura en el plano s:</b> el denominador s² + 2s + 5 tiene polos en s = −1 ± 2i. La parte real (−1) dice que la oscilación se apaga; la parte imaginaria (2) dice qué tan rápido vibra. En la siguiente diapositiva lo exploramos.</div>
-<div class="ps"><b class="l">En palabras simples</b>El voltaje sube, se pasa un poco del valor de entrada y vibra mientras se apaga. Al terminar el pulso, el circuito sigue vibrando un rato. Laplace entrega todo eso en una sola fórmula.</div></section>
-
-<section><p class="k">07 · Plano s</p><h2>Polos y comportamiento en el tiempo</h2>
-<div class="ps"><b class="l">En palabras simples</b><b>Polos a la izquierda:</b> la señal se apaga. <b>Sobre el eje vertical:</b> oscila sin parar. <b>A la derecha:</b> crece sin control.</div>
-<div class="f big">ℒ{e<sup>σt</sup>sin ωt} = ω / [(s−σ)² + ω²], polos en s = σ ± iω</div>
-<div class="two"><div class="pn"><label>σ (parte real) = <b id="zAV"></b><input id="zA" type="range" min="-2" max="1" step=".1" value="-.5"></label>
-<label>ω (parte imaginaria) = <b id="zWV"></b><input id="zW" type="range" min="1" max="8" step="1" value="4"></label>
-<span id="zT" class="tag"></span><svg id="zp" viewBox="0 0 640 190"></svg><p class="mu">Plano s: los puntos naranjas son los polos.</p></div>
-<div class="pn"><svg id="zt" viewBox="0 0 640 190"></svg><p class="mu">σ fija la envolvente (primer teorema de traslación) y ω la oscilación.</p></div></div>
-<div class="co"><b>Ejemplos:</b> F(s) = 3/[(s+1)²+9] tiene polos en −1 ± 3i ⇒ f(t) = e⁻ᵗsin3t, que se apaga y oscila. F(s) = 1/(s−2) tiene un polo en 2 ⇒ f(t) = e²ᵗ, que crece sin control.</div></section>
-
-<section><p class="k">Comprobación</p><h2>Errores frecuentes y preguntas de cierre</h2>
-<div class="two"><div><table><thead><tr><th>Error</th><th>Corrección</th></tr></thead><tbody>
-<tr><td>Leer F(s+a) como retardo</td><td>Con a &gt; 0 es una exponencial decreciente e<sup>−at</sup></td></tr>
-<tr><td>Confundir u<sub>a</sub>(t)f(t) con una copia retardada</td><td>Reescribir con el tiempo local t−a</td></tr>
-<tr><td>Olvidar la frecuencia en el numerador del seno</td><td>Ajustar la amplitud con el par de la tabla</td></tr>
-<tr><td>Omitir potencias en un factor repetido</td><td>Incluir todos los términos</td></tr>
-<tr><td>Creer que un cociente converge en todo su dominio</td><td>Volver a la integral y declarar la región</td></tr>
-<tr><td>ℒ[fg] = ℒ[f]ℒ[g]</td><td>Falso: con f = g = 1 da 1/s frente a 1/s²</td></tr></tbody></table></div>
-<div class="pn"><h3>Preguntas de cierre (toca para ver la respuesta)</h3>
-<details><summary>¿Por qué una expresión racional no basta para afirmar convergencia?</summary><p class="mu">Depende de la integral impropia, no del álgebra.</p></details>
-<details><summary>¿Qué factor temporal corresponde al argumento s + 3?</summary><p class="mu">e⁻³ᵗ multiplicando a la señal.</p></details>
-<details><summary>¿Qué factor en s representa un retardo de 2 unidades?</summary><p class="mu">e⁻²ˢ.</p></details>
-<details><summary>¿Por qué un pulso finito tiene transformada en s = 0?</summary><p class="mu">Su integral es finita y vale su área con signo.</p></details></div></div></section>
-
-<section><p class="k">Práctica</p><h2>Pon a prueba tus métodos</h2><p class="mu">Resuelve primero; toca el ítem para ver la solución.</p>
-<div class="two"><div class="pn"><h3>Transformar</h3>
-<details><summary>ℒ{3t² − 2t + 4}</summary><p>6/s³ − 2/s² + 4/s, s &gt; 0.</p></details>
-<details><summary>ℒ{e<sup>−4t</sup>sin2t}</summary><p>2/[(s+4)²+4], s &gt; −4.</p></details>
-<details><summary>ℒ{t³e<sup>2t</sup>}</summary><p>6/(s−2)⁴, s &gt; 2.</p></details>
-<details><summary>u₃(t)(t−3)²</summary><p>2e<sup>−3s</sup>/s³, s &gt; 0.</p></details>
-<details><summary>Ventana de amplitud 3 entre t = 2 y t = 5</summary><p>3[u₂ − u₅] ⇒ 3(e<sup>−2s</sup> − e<sup>−5s</sup>)/s; en s = 0 vale 9, el área.</p></details></div>
-<div class="pn"><h3>Invertir</h3>
-<details><summary>(4s+6)/(s²+9)</summary><p>4cos3t + 2sin3t.</p></details>
-<details><summary>(s+4)/[(s+1)(s+2)]</summary><p>3/(s+1) − 2/(s+2) ⇒ 3e<sup>−t</sup> − 2e<sup>−2t</sup>.</p></details>
-<details><summary>(2s+5)/(s²+2s+5)</summary><p>(s+1)²+4 y 2s+5 = 2(s+1)+3 ⇒ e<sup>−t</sup>(2cos2t + (3/2)sin2t).</p></details>
-<details><summary>e<sup>−4s</sup>/(s+1)²</summary><p>u₄(t)(t−4)e<sup>−(t−4)</sup>.</p></details>
-<details><summary>e<sup>−s</sup>(s+2)/[(s+2)²+16]</summary><p>u₁(t)e<sup>−2(t−1)</sup>cos[4(t−1)], s &gt; −2.</p></details></div></div></section>
-
-<section><p class="k">Cierre</p><h2>Ideas que nos llevamos</h2>
-<div class="two"><div class="pn"><b>01 · Definición y existencia</b><br><span class="mu">La integral converge para s mayor que cierto valor.</span></div>
-<div class="pn"><b>02 · Linealidad y tabla</b><br><span class="mu">Permiten armar transformadas e inversas por piezas.</span></div>
-<div class="pn"><b>03 · Fracciones parciales</b><br><span class="mu">Reducen F(s) racional a pares conocidos.</span></div>
-<div class="pn"><b>04 · Traslaciones</b><br><span class="mu">s → s−a multiplica por e<sup>at</sup>; e<sup>−as</sup> retrasa en el tiempo.</span></div></div>
-<svg viewBox="0 0 640 120" role="img" aria-label="Flujo de resolución con Laplace"><text x="320" y="16" text-anchor="middle" style="font-size:12px">Lo que sigue (Semana 13): resolver en s y regresar a t</text>
-<rect x="8" y="30" width="170" height="60" rx="12" style="fill:var(--pn);stroke:var(--bd)"/><text x="93" y="56" text-anchor="middle" style="font-size:13px;fill:var(--tx)">Ecuación diferencial</text><text x="93" y="75" text-anchor="middle" style="font-size:12px">en el tiempo t</text>
-<line class="flow" x1="182" y1="60" x2="223" y2="60" style="stroke:var(--a);stroke-width:2"/><polygon points="231,60 222,55 222,65" style="fill:var(--a)"/><text x="206" y="50" text-anchor="middle" style="font-size:15px;font-weight:700;fill:var(--a)">ℒ</text>
-<rect x="235" y="30" width="170" height="60" rx="12" style="fill:var(--pn);stroke:var(--bd)"/><text x="320" y="56" text-anchor="middle" style="font-size:13px;fill:var(--tx)">Ecuación algebraica</text><text x="320" y="75" text-anchor="middle" style="font-size:12px">en s: despejar Y(s)</text>
-<line class="flow" x1="409" y1="60" x2="450" y2="60" style="stroke:var(--a);stroke-width:2"/><polygon points="458,60 449,55 449,65" style="fill:var(--a)"/><text x="433" y="50" text-anchor="middle" style="font-size:15px;font-weight:700;fill:var(--a)">ℒ⁻¹</text>
-<rect x="462" y="30" width="170" height="60" rx="12" style="fill:var(--pn);stroke:var(--bd)"/><text x="547" y="56" text-anchor="middle" style="font-size:13px;fill:var(--tx)">Solución y(t)</text><text x="547" y="75" text-anchor="middle" style="font-size:12px">respuesta en el tiempo</text></svg>
-<div class="co"><b>Por qué importa:</b> cuando la entrada salta, se retrasa o es un pulso, Laplace da en una sola fórmula lo que por tramos es largo y fácil de equivocar.</div>
-<div class="co"><b>Semana 13:</b> transformada de derivadas y solución de EDO con Laplace (la regla ℒ{y′} = sY − y(0) que usamos en las comparaciones).</div>
-<h2 style="text-align:center;margin-top:18px">¡Gracias por su atención!</h2>
-<p class="mu"><b>Referencias:</b> Edwards, C. H. y Penney, D. E. (2009). <i>Ecuaciones diferenciales y problemas con valores en la frontera</i>. Pearson Educación. · Zill, D. G. (1997). <i>Ecuaciones diferenciales con aplicaciones de modelado</i>. International Thomson Editores. · Hihuaña Hallasi, J. C. Texto universitario, Semana 12.</p></section>
+ <section class="card full">
+  <h2><span class="n">★</span>Ruido artificial y filtro digital</h2>
+  <div class="grid">
+   <div>
+    <label>Intensidad del ruido: <b id="nv">0.00</b></label>
+    <input type="range" id="noise" min="0" max="1" step="0.01" value="0">
+    <label>Tipo de ruido</label>
+    <select id="ntype"><option value="w">Blanco</option><option value="p">Rosa</option><option value="i">Impulsivo</option><option value="t">Interferencia a 1000 Hz</option></select>
+    <label>Filtro</label>
+    <select id="ftype"><option value="allpass">Sin filtro</option><option value="lowpass">Pasa bajos</option><option value="bandpass" selected>Pasa banda</option></select>
+   </div>
+   <div>
+    <label>Frecuencia de corte / central: <b id="cv">700</b> Hz</label>
+    <input type="range" id="fc" min="100" max="3000" step="10" value="700">
+    <label>Selectividad Q (pasa banda): <b id="qv">10</b></label>
+    <input type="range" id="fq" min="1" max="30" value="10">
+   </div>
+  </div>
+  <div class="stat" style="margin-top:6px">El decodificador trabaja con la señal después del filtro. Sube el ruido con “Sin filtro” y verás que la decodificación falla; luego activa el pasa banda centrado en el tono.</div>
+ </section>
+ <section class="card full">
+  <h2><span class="n">★</span>Mediciones de la señal</h2>
+  <div class="stats">
+   <div class="k">Amplitud pico<b id="mA">–</b></div>
+   <div class="k">Frecuencia f<b id="mF">–</b></div>
+   <div class="k">Período T = 1/f<b id="mT">–</b></div>
+   <div class="k">Último pulso<b id="mP">–</b></div>
+   <div class="k">Último silencio<b id="mS">–</b></div>
+   <div class="k">SNR antes<b id="mSa">–</b></div>
+   <div class="k">SNR después<b id="mSb">–</b></div>
+   <div class="k">Mejora<b id="mSg">–</b></div>
+   <div class="k">Exactitud<b id="mE">–</b></div>
+  </div>
+  <div class="mono stat" id="evl" style="margin-top:8px;white-space:pre;overflow-x:auto;min-height:6em"></div>
+  <div class="stat" id="tone" style="margin-top:6px"></div>
+ </section>
+ <section class="card">
+  <h2><span class="n">1</span>Señal original x[n] <span class="stat">(tono + ruido, 4 s)</span></h2>
+  <canvas id="c1"></canvas>
+ </section>
+ <section class="card">
+  <h2><span class="n">1′</span>Señal filtrada y[n] <span class="stat">(después del filtro)</span></h2>
+  <canvas id="c1b"></canvas>
+ </section>
+ <section class="card full">
+  <h2><span class="n">★</span>Espectro de frecuencias (FFT)</h2>
+  <canvas id="c5" style="height:190px"></canvas>
+  <div class="stat" style="margin-top:6px"><span style="color:var(--red)">━</span> antes del filtro · <span style="color:var(--ok)">━</span> después del filtro · línea punteada: frecuencia fundamental detectada (dB respecto a plena escala)</div>
+ </section>
+ <section class="card">
+  <h2><span class="n">2</span>Envolvente y umbral</h2>
+  <canvas id="c2"></canvas>
+  <div class="stat" style="margin-top:6px"><span style="color:var(--red)">━</span> envolvente · <span>╌</span> umbral adaptativo</div>
+ </section>
+ <section class="card">
+  <h2><span class="n">3</span>Señal digital (puntos y rayas)</h2>
+  <canvas id="c3"></canvas>
+  <div class="stat" style="margin-top:6px">Punto &lt; 2 unidades · Raya ≥ 2 unidades · Pausa ≥ 2 u = letra, ≥ 5 u = palabra</div>
+ </section>
+ <section class="card full">
+  <h2><span class="n">★</span>Respuesta en frecuencia del filtro (Bode)</h2>
+  <canvas id="c6" style="height:190px"></canvas>
+  <div class="stat" style="margin-top:6px"><span style="color:var(--blue)">━</span> magnitud (dB) · <span style="color:#e08a00">━</span> fase (±180°) · línea punteada: tono</div>
+ </section>
+ <section class="card full">
+  <h2><span class="n">★</span>Espectrograma (tiempo-frecuencia)</h2>
+  <canvas id="c7" style="height:190px"></canvas>
+  <div class="stat" style="margin-top:6px">Horizontal: últimos 4 s · vertical: 0–2000 Hz. Cada pulso Morse es una franja a la frecuencia del tono.</div>
+ </section>
+ <section class="card full">
+  <h2><span class="n">★</span>Barrido: exactitud vs. ruido</h2>
+  <div class="row"><button id="sweep">Ejecutar barrido</button><span class="stat" id="swst">Envía el mensaje con ruido de 0 a 1 y mide la exactitud. Ejecútalo con “Sin filtro” y con “Pasa banda” para comparar.</span></div>
+  <canvas id="c8" style="margin-top:8px"></canvas>
+  <div class="stat" style="margin-top:6px"><span style="color:var(--red)">━</span> sin filtro · <span style="color:#e08a00">━</span> pasa bajos · <span style="color:var(--ok)">━</span> pasa banda (eje x: intensidad del ruido; eje y: % de exactitud)</div>
+ </section>
+ <section class="card">
+  <h2><span class="n">★</span>Decodificar archivo de audio</h2>
+  <input type="file" id="afile" accept="audio/*">
+  <div class="row"><button id="aplay">Reproducir y decodificar</button></div>
+  <div class="stat" id="afst" style="margin-top:6px"></div>
+ </section>
+ <section class="card">
+  <h2><span class="n">★</span>Morse → texto</h2>
+  <textarea id="mi" rows="2" placeholder="... --- ...  /  .-"></textarea>
+  <div class="out" id="mo" style="font-size:1.4rem"></div>
+  <div class="stat">Letras separadas por espacio y palabras por “/”.</div>
+ </section>
+ <section class="card full">
+  <h2><span class="n">★</span>Exportar para el informe</h2>
+  <div class="row"><button id="exp">Generar imagen y CSV</button></div>
+  <img id="eimg" alt="Gráficas" style="max-width:100%;margin-top:8px;display:none;border:1px solid var(--line)">
+  <textarea id="ecsv" rows="4" style="display:none;margin-top:8px"></textarea>
+  <div class="stat" style="margin-top:6px">Imagen: clic derecho (o mantener pulsado) → guardar. CSV: selecciona todo y copia.</div>
+ </section>
 </div>
-<div id="nav"><button class="bt s" id="pv">← Anterior</button><span id="ct"></span><button class="bt s" id="pb">⏸ Pausar</button><button class="bt" id="nx">Siguiente →</button></div>
+</main>
+
 <script>
-let ph=0,pl=!matchMedia("(prefers-reduced-motion:reduce)").matches;const R={},$=i=>document.getElementById(i),v=i=>+(($(i)||{}).value||0),E=Math.exp,S=Math.sin,C=Math.cos,T=(i,t)=>{const e=$(i);if(e)e.textContent=t},m=x=>String(x).replace("-","−");
-function P(id,cs,o){if(!$(id))return;const{x0,x1,y0,y1}=o,w=640,h=190,l=34,b=24,X=x=>l+(x-x0)/(x1-x0)*(w-l-10),Y=y=>h-b-(y-y0)/(y1-y0)*(h-b-10);
-let s=`<line class="ax" x1="${l}" y1="${h-b}" x2="${w-10}" y2="${h-b}"/><line class="ax" x1="${l}" y1="10" x2="${l}" y2="${h-b}"/>`;
-for(let i=0;i<=4;i++){const x=x0+(x1-x0)*i/4;s+=`<text x="${X(x)}" y="${h-7}" text-anchor="middle">${+x.toFixed(1)}</text>`}
-s+=`<text x="2" y="${Y(y1)+8}">${+y1.toFixed(2)}</text><text x="2" y="${Y(y0)}">${+y0.toFixed(2)}</text>`;
-cs.forEach((c,k)=>{const p=[];for(let i=0;i<=300;i++){const x=x0+(x1-x0)*i/300,y=c.f(x);if(isFinite(y))p.push(X(x).toFixed(1)+","+Y(Math.max(y0,Math.min(y1,y))).toFixed(1))}
-s+=`<polyline class="c${c.k||k+1}" ${c.d?'stroke-dasharray="6 4"':""} points="${p.join(" ")}"/>`});
-if(!o.n){const xp=x0+(x1-x0)*ph;s+=`<line class="ax" stroke-dasharray="3 3" x1="${X(xp)}" y1="10" x2="${X(xp)}" y2="${h-b}"/>`;cs.forEach((c,k)=>{if(c.d)return;const y=c.f(xp);if(isFinite(y))s+=`<circle cx="${X(xp)}" cy="${Y(Math.max(y0,Math.min(y1,y)))}" r="5" style="fill:var(--${["a","b","c"][(c.k||k+1)-1]})"/>`})}R[id]=[cs,o];$(id).innerHTML=s}
-const pairs=[[x=>1,"f(t)=1 · F(s)=1/s",-.5,2],[x=>x,"f(t)=t · F(s)=1/s²",0,6],[x=>E(2*x),"f(t)=e²ᵗ · F(s)=1/(s−2)",0,20],[x=>S(3*x),"f(t)=sin(3t) · F(s)=3/(s²+9)",-1.5,1.5],[x=>C(3*x),"f(t)=cos(3t) · F(s)=s/(s²+9)",-1.5,1.5]];
-const inv=["ℒ⁻¹{1/s} = 1","ℒ⁻¹{1/s²} = t","ℒ⁻¹{3/(s−2)} = 3e²ᵗ","ℒ⁻¹{4/(s²+16)} = sin(4t)","ℒ⁻¹{2s/(s²+9)} = 2cos(3t)"];
-const sg=(a,x)=>a<0?"− "+m(-a)+x:"+ "+a+x;
-function U(){
-document.querySelectorAll("input[type=range]").forEach(e=>{const o=$(e.id+"V");if(o)o.textContent=m(+e.value)});
-let s=v("sD");T("fD","F(s) = "+(1/s).toFixed(3));P("pD",[{f:x=>1/x}],{x0:.2,x1:5,y0:0,y1:5,n:1});P("dI",[{f:x=>E(-s*x),k:2}],{x0:0,x1:8,y0:0,y1:1.1});
-s=v("sE");const ok=s>2;T("eS",ok?"Converge":"No converge");$("eS").className="tag "+(ok?"good":"badc");T("eV",ok?"F(s) = "+(1/(s-2)).toFixed(3):"La integral diverge para este s.");P("eP",[{f:x=>E(-(s-2)*x),k:ok?1:2}],{x0:0,x1:5,y0:0,y1:4});
-let a=v("lA"),b=v("lB");s=v("lS");T("lF",`H(s) = ${m(a)}/s ${sg(b,"/s²")}`);T("lV",`H(${s.toFixed(1)}) = ${m((a/s+b/(s*s)).toFixed(3))}`);P("lP",[{f:x=>a},{f:x=>b*x},{f:x=>a+b*x,k:3}],{x0:0,x1:4,y0:-15,y1:25});
-const p=pairs[$("pS").value];T("pF",p[1]);P("pP",[{f:p[0]}],{x0:0,x1:3,y0:p[2],y1:p[3]});
-T("iR",inv[$("iS").value]);
-a=v("sh");const bs=a==0?"s":a>0?`(s−${a})`:`(s+${-a})`;T("shF",`F(s) = 3/[${bs}²+9]`);
-P("shP",[{f:x=>3/(x*x+9)},{f:x=>3/((x-a)*(x-a)+9)}],{x0:-6,x1:8,y0:0,y1:.36,n:1});P("shT",[{f:x=>S(3*x)},{f:x=>E(a*x)*S(3*x),k:2}],{x0:0,x1:6,y0:-4,y1:4});
-a=v("dl");T("dlF","G(s) = "+(a?`e⁻${a}ˢ/s²`:"1/s²"));P("dlP",[{f:x=>x>=a?x-a:0},{f:x=>x,k:2,d:1}],{x0:0,x1:8,y0:0,y1:8});
-let A=v("pA");a=v("pB");let w=v("pC"),bb=a+w;T("pFo",`P(s) = ${A}(e⁻${a}ˢ − e⁻${bb}ˢ)/s`);P("pPl",[{f:x=>x>=a&&x<bb?A:0}],{x0:0,x1:10,y0:0,y1:11});
-let al=v("dA"),W=v("dW");A=v("dM");T("dF",`F(s) = ${A*W}/[(s+${al})²+${W*W}]`);
-P("dP",[{f:x=>A*E(-al*x)*S(W*x)},{f:x=>A*E(-al*x),d:1,k:2},{f:x=>-A*E(-al*x),d:1,k:2}],{x0:0,x1:8,y0:-8,y1:8});
-const d=v("tD");al=v("tA");W=v("tW");T("tF",`X(s) = ${W}${d?`e⁻${d}ˢ`:""}/[(s+${al})²+${W*W}]`);
-P("tP",[{f:x=>x<d?0:E(-al*(x-d))*S(W*(x-d))}],{x0:0,x1:8,y0:-1.1,y1:1.1});const zs=v("zA"),zw=v("zW");T("zT",zs<0?"Decae: polos en el semiplano izquierdo":zs>0?"Crece: polos en el semiplano derecho":"Oscila sin amortiguar: polos sobre el eje imaginario");$("zT").className="tag "+(zs<0?"good":zs>0?"badc":"");Z("zp",zs,zw);P("zt",[{f:x=>E(zs*x)*S(zw*x)},{f:x=>E(zs*x),d:1,k:2},{f:x=>-E(zs*x),d:1,k:2}],{x0:0,x1:8,y0:-2,y1:2})}
-P("iT",[{f:x=>E(2*x)}],{x0:0,x1:3,y0:0,y1:40});P("iF",[{f:x=>1/(x-2),k:2}],{x0:2.2,x1:6,y0:0,y1:5,n:1});
-P("fp",[{f:x=>1.5*E(-x)},{f:x=>3.5*E(-3*x)},{f:x=>1.5*E(-x)+3.5*E(-3*x),k:3}],{x0:0,x1:6,y0:0,y1:5});
-P("rp",[{f:x=>2*E(-x)},{f:x=>3*x*E(-x)},{f:x=>(2+3*x)*E(-x),k:3}],{x0:0,x1:7,y0:0,y1:2.2});
-P("cc",[{f:x=>E(-2*x)*(3*C(3*x)+S(3*x)/3)},{f:x=>3.0551*E(-2*x),d:1,k:2},{f:x=>-3.0551*E(-2*x),d:1,k:2}],{x0:0,x1:3,y0:-3.2,y1:3.2});
-P("es",[{f:x=>x>=2?x*x:0},{f:x=>x>=2?(x-2)*(x-2):0,k:2}],{x0:0,x1:5,y0:0,y1:25});
-P("tr",[{f:x=>x>=1&&x<3?2:0},{f:x=>x>=1&&x<2?x-1:x>=2&&x<3?3-x:0,k:2}],{x0:0,x1:6,y0:0,y1:2.2});
-P("x1",[{f:x=>3-2*x+4*E(-3*x)},{f:x=>2*x*x-3*x+1,k:2}],{x0:0,x1:3,y0:-4,y1:12});
-P("x4",[{f:x=>x*x*E(-3*x)}],{x0:0,x1:4,y0:0,y1:.08});P("cmp",[{f:x=>2*E(-x)-E(-2*x),k:3}],{x0:0,x1:6,y0:0,y1:1.1});{const g=t=>1-E(-t)*(C(2*t)+.5*S(2*t));P("cmp3",[{f:x=>x>=0&&x<2?1:0,k:2,d:1},{f:x=>g(x)-(x>=2?g(x-2):0),k:3}],{x0:0,x1:8,y0:-.4,y1:1.4})}P("x5",[{f:x=>E(2*x)*C(4*x)},{f:x=>E(2*x),d:1,k:2},{f:x=>-E(2*x),d:1,k:2}],{x0:0,x1:2,y0:-60,y1:60});
-document.addEventListener("input",U);$("pS").onchange=U;$("iS").onchange=U;
-const SC=[...document.querySelectorAll("section")];let cur=0;const N=SC.findIndex(s=>{const k=s.querySelector(".k");return k&&k.textContent=="Cierre"})+1;
-function go(i){cur=Math.max(0,Math.min(SC.length-1,i));SC.forEach((s,k)=>s.classList.toggle("on",k==cur));T("ct",cur<N?(cur+1)+" / "+N:"Apéndice "+(cur-N+1)+" / "+(SC.length-N));$("bar").style.width=(cur<N?(cur+1)/N*100:100)+"%";SC[cur].scrollTop=0;try{history.replaceState(null,"","#s"+(cur+1))}catch(e){}}
-$("pv").onclick=()=>go(cur-1);$("nx").onclick=()=>go(cur+1);
-document.addEventListener("keydown",e=>{if(e.target.tagName=="INPUT"||e.target.tagName=="SELECT")return;if(["ArrowRight","PageDown"," "].includes(e.key))go(cur+1);if(["ArrowLeft","PageUp"].includes(e.key))go(cur-1)});
-(()=>{const a=[],u=[],l=[];for(let i=0;i<=120;i++){const t=8*i/120,x=(24+44*t).toFixed(1),e=Math.exp(-.4*t),f=e*Math.sin(2.6*t);a.push(x+","+(75-55*f).toFixed(1));u.push(x+","+(75-55*e).toFixed(1));l.push(x+","+(75+55*e).toFixed(1))}$("tw").setAttribute("points",a.join(" "));$("te1").setAttribute("points",u.join(" "));$("te2").setAttribute("points",l.join(" "))})();
-function Z(id,a,w){const W=640,H=190,X=x=>W/2+x*40,Y=y=>H/2-y*(H/20);let s=`<line class="ax" x1="0" y1="${H/2}" x2="${W}" y2="${H/2}"/><line class="ax" x1="${X(0)}" y1="0" x2="${X(0)}" y2="${H}"/><text x="${W-34}" y="${H/2-4}">Re(s)</text><text x="${X(0)+4}" y="12">Im(s)</text>`;[w,-w].forEach(y=>s+=`<circle cx="${X(a)}" cy="${Y(y)}" r="6" style="fill:var(--b)"/>`);$(id).innerHTML=s}
-let lt=0;(function L(ts){const d=Math.min(.05,(ts-lt)/1000||0);lt=ts;if(pl){ph=(ph+d/7)%1;const s=document.querySelector("section.on");if(s)s.querySelectorAll("svg").forEach(g=>{const r=R[g.id];if(r&&!r[1].n)P(g.id,r[0],r[1])})}requestAnimationFrame(L)})(0);
-T("pb",pl?"⏸ Pausar":"▶ Animar");$("pb").onclick=()=>{pl=!pl;T("pb",pl?"⏸ Pausar":"▶ Animar")};
-U();go((parseInt((location.hash||"").slice(2))||1)-1);
-</script></body></html>
+const M={A:'.-',B:'-...',C:'-.-.',D:'-..',E:'.',F:'..-.',G:'--.',H:'....',I:'..',J:'.---',K:'-.-',L:'.-..',M:'--',N:'-.',O:'---',P:'.--.',Q:'--.-',R:'.-.',S:'...',T:'-',U:'..-',V:'...-',W:'.--',X:'-..-',Y:'-.--',Z:'--..',
+0:'-----',1:'.----',2:'..---',3:'...--',4:'....-',5:'.....',6:'-....',7:'--...',8:'---..',9:'----.','.':'.-.-.-',',':'--..--','?':'..--..','!':'-.-.--','/':'-..-.','-':'-....-','(':'-.--.',')':'-.--.-',':':'---...','=':'-...-','+':'.-.-.','@':'.--.-.'};
+const R=Object.fromEntries(Object.entries(M).map(([k,v])=>[v,k]));
+const $=id=>document.getElementById(id);
+const wpm=()=>+$('wpm').value, fr=()=>+$('freq').value, unitTx=()=>1.2/wpm();
+
+function toWords(s){
+  return s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().split(/\s+/).filter(Boolean)
+    .map(w=>[...w].filter(c=>M[c]).map(c=>M[c])).filter(w=>w.length);
+}
+function updMorse(){ $('morse').textContent=toWords($('txt').value).map(w=>w.join(' ')).join('  /  '); }
+$('txt').oninput=updMorse; updMorse();
+
+/* ---------- Audio ---------- */
+let ac,txGain,spk,rawIn,rawA,bp,fltA,specA,specB,nSrc,nGain,osc,micSrc,stream,timer,endT,nBuf,sentText='';
+function init(){
+  if(ac){ if(ac.state==='suspended') ac.resume(); return; }
+  ac=new (window.AudioContext||window.webkitAudioContext)();
+  txGain=ac.createGain(); txGain.gain.value=0;
+  spk=ac.createGain(); spk.gain.value=$('mute').checked?0:1;
+  rawIn=ac.createGain();
+  rawA=ac.createAnalyser(); rawA.fftSize=1024;
+  bp=ac.createBiquadFilter(); applyFilter();
+  fltA=ac.createAnalyser(); fltA.fftSize=1024;
+  specA=ac.createAnalyser(); specA.fftSize=4096; specA.smoothingTimeConstant=0.6;
+  specB=ac.createAnalyser(); specB.fftSize=4096; specB.smoothingTimeConstant=0.6;
+  osc=ac.createOscillator(); osc.frequency.value=fr(); osc.connect(txGain); osc.start();
+  txGain.connect(spk); spk.connect(ac.destination); txGain.connect(rawIn);
+  nBuf=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate); fillNoise();
+  nSrc=ac.createBufferSource(); nSrc.buffer=nBuf; nSrc.loop=true; nGain=ac.createGain(); nGain.gain.value=+$('noise').value;
+  nSrc.connect(nGain); nGain.connect(rawIn); nSrc.start();
+  rawIn.connect(rawA); rawIn.connect(specA); rawIn.connect(bp); bp.connect(fltA); bp.connect(specB);
+  timer=setInterval(tick,10);
+}
+$('freq').oninput=e=>{ $('fv').textContent=e.target.value; $('fc').value=e.target.value; $('cv').textContent=e.target.value; if(ac){osc.frequency.value=fr(); applyFilter();} };
+$('ftype').onchange=()=>applyFilter();
+$('fc').oninput=e=>{ $('cv').textContent=e.target.value; applyFilter(); };
+$('fq').oninput=e=>{ $('qv').textContent=e.target.value; applyFilter(); };
+$('noise').oninput=e=>{ $('nv').textContent=(+e.target.value).toFixed(2); if(ac) nGain.gain.value=+e.target.value; };
+$('wpm').oninput=e=>{ $('wv').textContent=e.target.value; };
+$('mute').onchange=()=>{ if(ac) spk.gain.value=$('mute').checked?0:1; };
+
+$('play').onclick=()=>{
+  init();
+  const words=toWords($('txt').value); if(!words.length){ $('txst').textContent='Escribe un mensaje con letras o números.'; return; }
+  stopTx(); $('clr').onclick(); sentText=normText($('txt').value);
+  const u=unitTx(), g=txGain.gain; let t=ac.currentTime+0.15;
+  g.cancelScheduledValues(0); g.setValueAtTime(0,ac.currentTime);
+  words.forEach((w,wi)=>{
+    w.forEach((l,li)=>{
+      [...l].forEach(s=>{
+        const d=(s==='.'?1:3)*u;
+        g.setTargetAtTime(0.5,t,0.003); g.setTargetAtTime(0,t+d,0.003);
+        t+=d+u;
+      });
+      t+=2*u;
+    });
+    t+=4*u;
+  });
+  endT=t; $('txst').textContent='Transmitiendo…'; $('play').classList.add('on');
+  setTimeout(()=>{ if(endT===t){ $('txst').textContent='Transmisión finalizada.'; $('play').classList.remove('on'); } },(t-ac.currentTime)*1000);
+};
+function stopTx(){ if(!ac) return; txGain.gain.cancelScheduledValues(0); txGain.gain.setValueAtTime(0,ac.currentTime); endT=null; $('play').classList.remove('on'); }
+$('stop').onclick=()=>{ stopTx(); $('txst').textContent='Detenido.'; };
+
+$('mic').onclick=async()=>{
+  init();
+  if(stream){ stream.getTracks().forEach(t=>t.stop()); micSrc.disconnect(); stream=null; $('mic').textContent='Activar micrófono'; $('mic').classList.remove('on'); return; }
+  try{
+    stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+    micSrc=ac.createMediaStreamSource(stream); micSrc.connect(rawIn);
+    $('mic').textContent='Micrófono activo (clic para apagar)'; $('mic').classList.add('on');
+  }catch(e){ $('stats').textContent='No se pudo acceder al micrófono: '+(e.message||e.name)+'. La decodificación de la emisión propia sigue funcionando.'; }
+};
+
+/* ---------- Receptor ---------- */
+const N=400, rmin=Array(N).fill(0), rmax=Array(N).fill(0), env=Array(N).fill(0), thrH=Array(N).fill(0), dig=Array(N).fill(0), fmin=Array(N).fill(0), fmax=Array(N).fill(0), specAd=new Float32Array(2048).fill(-140), specBd=new Float32Array(2048).fill(-140), evs=[], BF=Float32Array.from({length:200},(_,i)=>50*Math.pow(80,i/199)), BM=new Float32Array(200), BP=new Float32Array(200), SW=80, SNB=170, sweepRes={allpass:[],lowpass:[],bandpass:[]}, LV=[0,0.2,0.4,0.6,0.8,1]; let fHz=0, nT=0, hasEdge=false, sOff=null, sC=null, lastAcc=0, sweeping=false;
+const buf=new Float32Array(1024);
+let peak=0, st=false, tCh=performance.now(), cur='', text='', morseOut='', wordDone=true, durs=[], uRx=1.2/12, thr=0.004;
+function push(a,v){ a.push(v); a.shift(); }
+function tick(){
+  rawA.getFloatTimeDomainData(buf);
+  const n=Math.min(1024,Math.round(ac.sampleRate*0.01)); let mn=1,mx=-1;
+  for(let i=1024-n;i<1024;i++){ const v=buf[i]; if(v<mn)mn=v; if(v>mx)mx=v; }
+  push(rmin,mn); push(rmax,mx);
+  fltA.getFloatTimeDomainData(buf);
+  let s=0,m2=1,x2=-1; for(let i=0;i<1024;i++){ const v=buf[i]; s+=v*v; if(i>=1024-n){ if(v<m2)m2=v; if(v>x2)x2=v; } }
+  push(fmin,m2); push(fmax,x2);
+  const e=Math.sqrt(s/1024);
+  peak=Math.max(e,peak*0.9995);
+  thr=Math.max(peak*0.5,0.004);
+  const t=performance.now();
+  if(!st && e>thr*1.1){ if(hasEdge) addEv('Silencio',(t-tCh)/1000); st=true; tCh=t; hasEdge=true; }
+  else if(st && e<thr*0.9){
+    const d=(t-tCh)/1000; st=false; tCh=t;
+    if(d>0.02){
+      if($('auto').checked){ durs.push(d); if(durs.length>10) durs.shift(); uRx=Math.min(0.5,Math.max(0.03,Math.min(...durs))); }
+      else uRx=1.2/wpm();
+      cur+= d<2*uRx?'.':'-'; wordDone=false; addEv('Pulso',d);
+    }
+  }
+  if(!$('auto').checked) uRx=1.2/wpm();
+  if(!st){
+    const off=(t-tCh)/1000;
+    if(cur && off>2*uRx){ text+=R[cur]||'?'; morseOut+=cur+' '; cur=''; }
+    if(!cur && !wordDone && text && off>5*uRx){ text+=' '; morseOut+='/ '; wordDone=true; }
+  }
+  if(++nT%5===0) measure();
+  push(env,e); push(thrH,thr); push(dig,st?1:0);
+  $('rxm').textContent=morseOut+cur; $('rxt').textContent=text;
+  $('sig').textContent='Señal: '+(st?'ON':'OFF'); $('sig').classList.toggle('on',st);
+  $('stats').textContent='Unidad: '+Math.round(uRx*1000)+' ms (~'+(1.2/uRx).toFixed(1)+' ppm) · Umbral: '+thr.toFixed(4);
+}
+function applyFilter(){ if(!ac) return; bp.type=$('ftype').value; bp.frequency.value=+$('fc').value; bp.Q.value=bp.type==='bandpass'?+$('fq').value:0.707; bp.getFrequencyResponse(BF,BM,BP); }
+function addEv(k,d){ const ms=Math.round(d*1000); let c;
+  if(k==='Pulso') c=d<2*uRx?'punto •':'raya —'; else c=d<2*uRx?'entre símbolos':d<5*uRx?'entre letras':'entre palabras';
+  evs.unshift(k.padEnd(9)+String(ms).padStart(6)+' ms  '+c); if(evs.length>6) evs.pop();
+  $(k==='Pulso'?'mP':'mS').textContent=ms+' ms'; $('evl').textContent=evs.join('\n'); }
+function normText(s){ return s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().split(/\s+/).map(w=>[...w].filter(c=>M[c]).join('')).filter(Boolean).join(' '); }
+function lev(a,b){ const m=a.length,n=b.length; let p=Array.from({length:n+1},(_,j)=>j); for(let i=1;i<=m;i++){ const c=[i]; for(let j=1;j<=n;j++) c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1)); p=c; } return p[n]; }
+function snrOf(sp,bw,lo,hi){ const tk=Math.round(fr()/bw), bs=Math.max(1,Math.round(30/bw)); let sg=0,ns=0,nn=0;
+  for(let i=lo;i<hi;i++){ const p=Math.pow(10,sp[i]/10), d=Math.abs(i-tk); if(d<=bs) sg+=p; else if(d>3*bs){ ns+=p; nn++; } }
+  return 10*Math.log10(sg/((ns/nn)*(2*bs+1))); }
+function fillNoise(){ if(!nBuf) return; const d=nBuf.getChannelData(0), ty=$('ntype').value, sr=ac.sampleRate; let b0=0,b1=0,b2=0,s=0;
+  for(let i=0;i<d.length;i++){ const w=Math.random()*2-1;
+    if(ty==='w') d[i]=w;
+    else if(ty==='p'){ b0=0.99765*b0+w*0.099046; b1=0.963*b1+w*0.2965164; b2=0.57*b2+w*1.0526913; d[i]=(b0+b1+b2+w*0.1848)*0.3; }
+    else if(ty==='i'){ if(Math.random()<0.0003) s=Math.random()<0.5?-1:1; d[i]=s; s*=0.98; }
+    else d[i]=0.8*Math.sin(2*Math.PI*1000*i/sr)+0.2*w; } }
+$('ntype').onchange=()=>{ if(ac) fillNoise(); };
+$('mi').oninput=e=>{ $('mo').textContent=e.target.value.replace(/[•·]/g,'.').replace(/[—–_]/g,'-').trim().split(/\s*\/\s*|\s{3,}/).map(w=>w.split(/\s+/).map(c=>R[c]||(c?'?':'')).join('')).join(' '); };
+$('aplay').onclick=async()=>{ init(); const f=$('afile').files[0]; if(!f){ $('afst').textContent='Elige un archivo de audio.'; return; }
+  try{ const b=await ac.decodeAudioData(await f.arrayBuffer()); $('clr').onclick(); const s=ac.createBufferSource(); s.buffer=b; s.connect(rawIn); s.connect(spk); s.start();
+    $('afst').textContent='Reproduciendo y decodificando ('+b.duration.toFixed(1)+' s). Ajusta tono y velocidad (o activa la automática) si no decodifica.'; }
+  catch(e){ $('afst').textContent='No se pudo leer el archivo.'; } };
+$('sweep').onclick=async()=>{ if(sweeping) return; init(); sweeping=true; const ty=$('ftype').value; sweepRes[ty]=[];
+  const wait=ms=>new Promise(r=>setTimeout(r,ms));
+  for(const v of LV){ $('noise').value=v; $('noise').oninput({target:$('noise')}); $('swst').textContent='Ruido '+v.toFixed(1)+'…';
+    await wait(400); $('play').onclick(); if(!endT) break; await wait((endT-ac.currentTime)*1000+1200); sweepRes[ty].push(lastAcc); }
+  $('noise').value=0; $('noise').oninput({target:$('noise')}); $('swst').textContent='Listo ('+ty+').'; sweeping=false; };
+$('exp').onclick=()=>{ const cvs=['c1','c1b','c2','c3','c5','c6','c7','c8'].map($), W=Math.max(...cvs.map(c=>c.width)), H=cvs.reduce((a,c)=>a+c.height+10,0);
+  const o=document.createElement('canvas'); o.width=W; o.height=H; const x=o.getContext('2d'); x.fillStyle=getComputedStyle(document.body).backgroundColor; x.fillRect(0,0,W,H);
+  let y=0; cvs.forEach(c=>{ x.drawImage(c,0,y); y+=c.height+10; });
+  const im=$('eimg'); im.src=o.toDataURL('image/png'); im.style.display='block';
+  let csv='t_s,original_min,original_max,filtrada_min,filtrada_max,envolvente,umbral,digital\n';
+  for(let i=0;i<N;i++) csv+=[(i*0.01-4).toFixed(2),rmin[i],rmax[i],fmin[i],fmax[i],env[i],thrH[i],dig[i]].map(v=>+(+v).toFixed(5)).join(',')+'\n';
+  const ta=$('ecsv'); ta.value=csv; ta.style.display='block'; };
+function measure(){
+  specA.getFloatFrequencyData(specAd); specB.getFloatFrequencyData(specBd);
+  const bw=ac.sampleRate/4096, lo=Math.round(100/bw), hi=Math.round(3000/bw);
+  let k=lo, sum=0; for(let i=lo;i<hi;i++){ sum+=specAd[i]; if(specAd[i]>specAd[k]) k=i; }
+  const avg=sum/(hi-lo);
+  let amp=0; for(let i=N-10;i<N;i++) amp=Math.max(amp,rmax[i],-rmin[i]);
+  $('mA').textContent=amp.toFixed(3);
+  if(!sOff){ sOff=document.createElement('canvas'); sOff.width=SW; sOff.height=SNB; sC=sOff.getContext('2d'); sC.fillStyle='#000'; sC.fillRect(0,0,SW,SNB); }
+  sC.drawImage(sOff,-1,0); const im=sC.createImageData(1,SNB), nbs=Math.floor(2000/bw);
+  for(let r=0;r<SNB;r++){ const db=specAd[Math.floor((SNB-1-r)/SNB*nbs)], v=Math.max(0,Math.min(1,(db+100)/80)); im.data.set([255*Math.max(0,2*v-1),255*v*v,255*Math.min(1,2*v),255],r*4); }
+  sC.putImageData(im,SW-1,0);
+  if(sentText){ const d=lev(sentText,text.trim()); lastAcc=Math.max(0,1-d/sentText.length); $('mE').textContent=(lastAcc*100).toFixed(0)+' % ('+d+' err.)'; }
+  if(specAd[k]>-90 && specAd[k]-avg>12){
+    const a=specAd[k-1],b=specAd[k],c=specAd[k+1], dl=0.5*(a-c)/((a-2*b+c)||1);
+    fHz=(k+dl)*bw; const sa=snrOf(specAd,bw,lo,hi), sb=snrOf(specBd,bw,lo,hi); $('mSa').textContent=sa.toFixed(1)+' dB'; $('mSb').textContent=sb.toFixed(1)+' dB'; $('mSg').textContent=(sb>=sa?'+':'')+(sb-sa).toFixed(1)+' dB'; $('mF').textContent=fHz.toFixed(1)+' Hz'; $('mT').textContent=(1000/fHz).toFixed(2)+' ms';
+    $('tone').textContent=Math.abs(fHz-fr())<=30 ? 'Tono Morse identificado en '+fHz.toFixed(0)+' Hz (coincide con el tono configurado).' : 'Pico dominante en '+fHz.toFixed(0)+' Hz: no coincide con el tono configurado ('+fr()+' Hz).';
+  } else { fHz=0; $('mSa').textContent=$('mSb').textContent=$('mSg').textContent='–'; $('mF').textContent='–'; $('mT').textContent='–'; $('tone').textContent='Sin tono detectable en el espectro.'; }
+}
+$('clr').onclick=()=>{ text='';morseOut='';cur='';durs=[];wordDone=true; $('rxm').textContent='';$('rxt').textContent=''; };
+
+/* ---------- Gráficas ---------- */
+const css=()=>getComputedStyle(document.documentElement);
+function prep(c){
+  const d=window.devicePixelRatio||1, w=c.clientWidth, h=c.clientHeight;
+  if(c.width!==Math.round(w*d)){ c.width=Math.round(w*d); c.height=Math.round(h*d); }
+  const x=c.getContext('2d'); x.setTransform(d,0,0,d,0,0); x.clearRect(0,0,w,h); return [x,w,h];
+}
+function axes(x,w,h,cs){
+  x.strokeStyle=cs.getPropertyValue('--line'); x.fillStyle=cs.getPropertyValue('--mut'); x.font='10px system-ui'; x.lineWidth=1;
+  for(let i=0;i<=4;i++){ const px=i*(w-1)/4; x.beginPath(); x.moveTo(px,0); x.lineTo(px,h-12); x.stroke(); x.fillText((i-4)+' s',Math.min(px+2,w-24),h-2); }
+}
+function draw(){
+  requestAnimationFrame(draw);
+  if(!ac) { for(const id of ['c1','c1b','c2','c3']){ const [x,w,h]=prep($(id)); axes(x,w,h,css()); } return; }
+  const cs=css(), blue=cs.getPropertyValue('--blue').trim(), red=cs.getPropertyValue('--red').trim();
+  const green=cs.getPropertyValue('--ok').trim();
+  const wave=(id,a,b,col)=>{ const [x,w,h]=prep($(id)); axes(x,w,h,cs);
+    const mid=(h-12)/2, sc=Math.max(0.05,...a,...b.map(v=>-v))*1.1;
+    x.strokeStyle=col; x.beginPath();
+    for(let i=0;i<N;i++){ const px=i*w/N; x.moveTo(px,mid-a[i]/sc*mid); x.lineTo(px,mid-b[i]/sc*mid+1); }
+    x.stroke(); x.fillStyle=cs.getPropertyValue('--mut'); x.font='10px system-ui'; x.fillText('±'+sc.toFixed(2),4,10); };
+  wave('c1',rmax,rmin,blue); wave('c1b',fmax,fmin,green);
+  let [x,w,h]=prep($('c2')); axes(x,w,h,cs);
+  const top=Math.max(0.01,peak*1.3), Y=v=>(h-12)-(v/top)*(h-16)-2;
+  x.strokeStyle=red; x.lineWidth=1.6; x.beginPath();
+  env.forEach((v,i)=>{ const px=i*w/N; i?x.lineTo(px,Y(v)):x.moveTo(px,Y(v)); }); x.stroke();
+  x.strokeStyle=cs.getPropertyValue('--ink'); x.lineWidth=1; x.setLineDash([5,4]); x.beginPath();
+  thrH.forEach((v,i)=>{ const px=i*w/N; i?x.lineTo(px,Y(v)):x.moveTo(px,Y(v)); }); x.stroke(); x.setLineDash([]);
+  [x,w,h]=prep($('c3')); axes(x,w,h,cs);
+  x.fillStyle=blue;
+  let i=0; while(i<N){ if(dig[i]){ let j=i; while(j<N&&dig[j]) j++; const px=i*w/N, pw=(j-i)*w/N;
+      x.fillRect(px,h*0.25,pw,h*0.5-6);
+      const d=(j-i)*0.01; x.fillStyle='#fff'; x.font='bold 14px system-ui'; if(j<N&&i>0&&pw>10) x.fillText(d<2*uRx?'•':'—',px+pw/2-5,h*0.5+2); x.fillStyle=blue; i=j; } else i++; }
+  { const [x,w,h]=prep($('c5')); const fm=2000, bw=ac.sampleRate/4096, nb=Math.floor(fm/bw), pl=30, ph=h-14, pw=w-pl-4;
+    x.font='10px system-ui'; x.lineWidth=1; x.strokeStyle=cs.getPropertyValue('--line'); x.fillStyle=cs.getPropertyValue('--mut');
+    for(let f=0;f<=fm;f+=250){ const px=pl+f/fm*pw; x.beginPath(); x.moveTo(px,0); x.lineTo(px,ph); x.stroke(); x.fillText(f+' Hz',Math.min(px,w-34),h-2); }
+    for(let d=0;d>=-100;d-=25){ const py=-d/100*ph; x.beginPath(); x.moveTo(pl,py); x.lineTo(w,py); x.stroke(); x.fillText(d,2,py+10); }
+    const line=(arr,col)=>{ x.strokeStyle=col; x.lineWidth=1.4; x.beginPath(); for(let i=0;i<nb;i++){ const px=pl+i/nb*pw, py=Math.min(ph,Math.max(0,-Math.max(-100,arr[i])/100*ph)); i?x.lineTo(px,py):x.moveTo(px,py); } x.stroke(); };
+    line(specAd,red); line(specBd,green);
+    if(fHz>0){ const px=pl+fHz/fm*pw; x.strokeStyle=blue; x.lineWidth=1; x.setLineDash([4,3]); x.beginPath(); x.moveTo(px,0); x.lineTo(px,ph); x.stroke(); x.setLineDash([]); x.fillStyle=blue; x.fillText(fHz.toFixed(0)+' Hz',Math.min(px+3,w-48),12); }
+  }
+  { const [x,w,h]=prep($('c6')), pl=34, ph=h-14, pw=w-pl-4, X=f=>pl+Math.log(f/50)/Math.log(80)*pw, Y=d=>(20-Math.max(-60,Math.min(20,d)))/80*ph;
+    x.lineWidth=1; x.font='10px system-ui'; x.strokeStyle=cs.getPropertyValue('--line'); x.fillStyle=cs.getPropertyValue('--mut');
+    for(const f of [100,300,1000,3000]){ x.beginPath(); x.moveTo(X(f),0); x.lineTo(X(f),ph); x.stroke(); x.fillText(f+' Hz',X(f)-12,h-2); }
+    for(const d of [20,0,-20,-40,-60]){ x.beginPath(); x.moveTo(pl,Y(d)); x.lineTo(w,Y(d)); x.stroke(); x.fillText(d+' dB',0,Y(d)+10); }
+    x.strokeStyle=blue; x.lineWidth=1.6; x.beginPath(); for(let i=0;i<200;i++){ const px=X(BF[i]), py=Y(20*Math.log10(BM[i]||1e-6)); i?x.lineTo(px,py):x.moveTo(px,py); } x.stroke();
+    x.strokeStyle='#e08a00'; x.lineWidth=1.2; x.beginPath(); for(let i=0;i<200;i++){ const px=X(BF[i]), py=ph/2-BP[i]/Math.PI*ph/2; i?x.lineTo(px,py):x.moveTo(px,py); } x.stroke();
+    x.strokeStyle=cs.getPropertyValue('--ink'); x.lineWidth=1; x.setLineDash([4,3]); x.beginPath(); x.moveTo(X(fr()),0); x.lineTo(X(fr()),ph); x.stroke(); x.setLineDash([]); }
+  { const [x,w,h]=prep($('c7')), pl=34, ph=h-14, pw=w-pl-4;
+    if(sOff){ x.imageSmoothingEnabled=false; x.drawImage(sOff,pl,0,pw,ph); }
+    x.font='10px system-ui'; x.fillStyle=cs.getPropertyValue('--mut');
+    for(let f=0;f<=2000;f+=500) x.fillText(f,2,Math.min(ph-2,(1-f/2000)*ph+10));
+    for(let i=0;i<=4;i++) x.fillText((i-4)+' s',Math.min(pl+i*pw/4,w-24),h-2); }
+  { const [x,w,h]=prep($('c8')), pl=34, ph=h-14, pw=w-pl-10; x.font='10px system-ui'; x.lineWidth=1; x.strokeStyle=cs.getPropertyValue('--line'); x.fillStyle=cs.getPropertyValue('--mut');
+    for(const a of [0,50,100]){ const py=(1-a/100)*ph+2; x.beginPath(); x.moveTo(pl,py); x.lineTo(w,py); x.stroke(); x.fillText(a+'%',2,py+3); }
+    for(const v of LV){ x.fillText(v.toFixed(1),pl+v*pw-6,h-2); }
+    const cols={allpass:red,lowpass:'#e08a00',bandpass:green};
+    for(const ty in sweepRes){ const r=sweepRes[ty]; if(!r.length) continue; x.strokeStyle=cols[ty]; x.fillStyle=cols[ty]; x.lineWidth=1.6; x.beginPath();
+      r.forEach((a,i)=>{ const px=pl+LV[i]*pw, py=(1-a)*ph+2; i?x.lineTo(px,py):x.moveTo(px,py); }); x.stroke();
+      r.forEach((a,i)=>{ x.beginPath(); x.arc(pl+LV[i]*pw,(1-a)*ph+2,3,0,7); x.fill(); }); } }
+}
+draw();
+</script>
+</body>
+</html>
